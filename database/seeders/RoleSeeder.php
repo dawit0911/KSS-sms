@@ -1,8 +1,9 @@
 <?php
+
 namespace Database\Seeders;
 
+use App\Models\Role;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class RoleSeeder extends Seeder
 {
@@ -14,19 +15,22 @@ class RoleSeeder extends Seeder
             ['name' => 'Registrar', 'slug' => 'registrar', 'description' => 'Manages student records, enrollment, and classes.'],
             ['name' => 'Academic Head', 'slug' => 'academic-head', 'description' => 'Oversees academic activities, exams, and results.'],
             ['name' => 'Teacher', 'slug' => 'teacher', 'description' => 'Manages assigned classes, attendance, and grades.'],
-            ['name' => 'Parent', 'slug' => 'parent', 'description' => 'Views linked children’s academic information.'],
+            ['name' => 'Parent', 'slug' => 'parent', 'description' => "Views linked children's academic information."],
             ['name' => 'Student', 'slug' => 'student', 'description' => 'Views personal academic information and results.'],
         ];
 
-        foreach ($roles as $role) {
-            DB::table('roles')->updateOrInsert(
-                ['slug' => $role['slug']],
-                array_merge($role, [
-                    'is_active' => true,
-                    'updated_at' => now(),
-                    'created_at' => now(),
-                ])
-            );
+        foreach ($roles as $data) {
+            $role = Role::firstOrNew(['slug' => $data['slug']]);
+
+            $role->name = $data['name'];
+            $role->description = $data['description'];
+
+            // Only set on first creation, so a deactivated role stays deactivated.
+            if (! $role->exists) {
+                $role->is_active = true;
+            }
+
+            $role->save();
         }
     }
 }
