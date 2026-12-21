@@ -12,12 +12,18 @@
         input { width: 100%; box-sizing: border-box; padding: .65rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
         button { width: 100%; margin-top: 1.25rem; padding: .7rem; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 1rem; cursor: pointer; }
         .error { color: #b91c1c; font-size: .875rem; margin-bottom: .5rem; }
+        .ok { background: #dcfce7; color: #166534; padding: .6rem .8rem; border-radius: 8px; margin-bottom: 1rem; font-size: .9rem; }
+        .link { text-align: center; margin-top: 1rem; font-size: .9rem; }
     </style>
 </head>
 <body>
 <form class="card" method="POST" action="{{ route('login') }}">
     @csrf
     <h1>KSS School Management</h1>
+
+    @if (session('status'))
+        <div class="ok">{{ session('status') }}</div>
+    @endif
 
     @error('username')
         <div class="error">{{ $message }}</div>
@@ -30,6 +36,8 @@
     <input id="password" name="password" type="password" autocomplete="current-password" required>
 
     <button type="submit">Sign in</button>
+
+    <div class="link"><a href="{{ route('activate') }}">I have an activation code</a></div>
 </form>
 </body>
 </html>

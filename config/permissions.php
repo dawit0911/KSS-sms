@@ -153,4 +153,11 @@ return [
             'announcements.view',
         ],
     ],
+        // Which roles an account holder may grant when creating accounts, and
+    // whose accounts they may see and manage.
+    'assignable_roles' => [
+        'super-admin' => ['super-admin', 'school-admin', 'registrar', 'academic-head', 'teacher', 'parent', 'student'],
+        'school-admin' => ['registrar', 'academic-head', 'teacher', 'parent', 'student'],
+        'registrar' => ['parent', 'student'],
+    ],
 ];

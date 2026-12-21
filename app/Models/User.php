@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -73,5 +74,46 @@ class User extends Authenticatable
             ->flatMap(fn (Role $role) => $role->permissions->pluck('slug'))
             ->unique()
             ->values();
+    }
+        public function activations(): HasMany
+    {
+        return $this->hasMany(ActivationCode::class);
+    }
+
+    /** Role slugs this user may grant, and whose holders they may manage. */
+    public function assignableRoleSlugs(): array
+    {
+        $map = config('permissions.assignable_roles', []);
+
+        return $this->roles
+            ->where('is_active', true)
+            ->pluck('slug')
+            ->flatMap(fn ($slug) => $map[$slug] ?? [])
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** May this user manage the target account? Never their own. */
+    public function canManage(User $target): bool
+    {
+        if ($this->is($target)) {
+            return false;
+        }
+
+        return $target->roles
+            ->pluck('slug')
+            ->diff($this->assignableRoleSlugs())
+            ->isEmpty();
+    }
+
+    public function scopeManageableBy($query, User $actor)
+    {
+        return $query
+            ->whereKeyNot($actor->id)
+            ->whereDoesntHave(
+                'roles',
+                fn ($roles) => $roles->whereNotIn('slug', $actor->assignableRoleSlugs())
+            );
     }
 }
