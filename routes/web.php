@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AcademicTermController;
+use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PasswordController;
@@ -32,4 +34,18 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate'])->name('users.reactivate');
     Route::post('/users/{user}/activation-code', [UserController::class, 'issueCode'])->name('users.code');
     Route::put('/users/{user}/roles', [UserController::class, 'updateRoles'])->name('users.roles');
+
+    Route::prefix('academic')->group(function () {
+        Route::get('/years', [AcademicYearController::class, 'index'])->name('years.index');
+        Route::post('/years', [AcademicYearController::class, 'store'])->name('years.store');
+        Route::get('/years/{year}', [AcademicYearController::class, 'show'])->name('years.show');
+        Route::put('/years/{year}', [AcademicYearController::class, 'update'])->name('years.update');
+        Route::post('/years/{year}/current', [AcademicYearController::class, 'makeCurrent'])->name('years.current');
+        Route::post('/years/{year}/toggle', [AcademicYearController::class, 'toggle'])->name('years.toggle');
+
+        Route::post('/years/{year}/terms', [AcademicTermController::class, 'store'])->name('terms.store');
+        Route::put('/terms/{term}', [AcademicTermController::class, 'update'])->name('terms.update');
+        Route::post('/terms/{term}/current', [AcademicTermController::class, 'makeCurrent'])->name('terms.current');
+        Route::post('/terms/{term}/toggle', [AcademicTermController::class, 'toggle'])->name('terms.toggle');
+    });
 });

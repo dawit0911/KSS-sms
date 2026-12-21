@@ -48,7 +48,7 @@ class ActivationController extends Controller
             ]);
 
             throw ValidationException::withMessages([
-                'code' => 'The username or activation code is not valid, or it has expired.',
+                'code' => 'The username or activation code is not valid, or it has expired or been locked. Ask the school office for a new code.',
             ]);
         }
 
