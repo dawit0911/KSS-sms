@@ -19,6 +19,7 @@
         label { display: block; font-size: .875rem; margin: .75rem 0 .25rem; }
         input[type=text], input[type=password], input[type=email], input:not([type]) { width: 100%; box-sizing: border-box; padding: .6rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
         input[type=date], select { width: 100%; box-sizing: border-box; padding: .6rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; background: #fff; }
+                input[type=number], textarea { width: 100%; box-sizing: border-box; padding: .6rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; font-family: inherit; }
         .check { display: block; margin: .35rem 0; }
         .btn, button { display: inline-block; padding: .55rem 1rem; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: .95rem; cursor: pointer; text-decoration: none; }
         .btn.gray, button.gray { background: #4b5563; }
@@ -43,6 +44,9 @@
         <a href="{{ route('dashboard') }}">Dashboard</a>
         @can('academic.view')
             <a href="{{ route('years.index') }}">Academic years</a>
+            <a href="{{ route('classes.index') }}">Classes</a>
+            <a href="{{ route('subjects.index') }}">Subjects</a>
+            <a href="{{ route('class-subjects.index') }}">Class subjects</a>
         @endcan
         @can('viewAny', \App\Models\User::class)
             <a href="{{ route('users.index') }}">Users</a>

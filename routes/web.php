@@ -8,6 +8,10 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ClassSubjectController;
+use App\Http\Controllers\SchoolClassController;
+use App\Http\Controllers\SectionController;
+use App\Http\Controllers\SubjectController;
 
 Route::redirect('/', '/login');
 
@@ -47,5 +51,23 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
         Route::put('/terms/{term}', [AcademicTermController::class, 'update'])->name('terms.update');
         Route::post('/terms/{term}/current', [AcademicTermController::class, 'makeCurrent'])->name('terms.current');
         Route::post('/terms/{term}/toggle', [AcademicTermController::class, 'toggle'])->name('terms.toggle');
+        
+        Route::get('/classes', [SchoolClassController::class, 'index'])->name('classes.index');
+        Route::post('/classes', [SchoolClassController::class, 'store'])->name('classes.store');
+        Route::put('/classes/{schoolClass}', [SchoolClassController::class, 'update'])->name('classes.update');
+        Route::post('/classes/{schoolClass}/toggle', [SchoolClassController::class, 'toggle'])->name('classes.toggle');
+        Route::post('/classes/{schoolClass}/sections', [SectionController::class, 'store'])->name('sections.store');
+
+        Route::put('/sections/{section}', [SectionController::class, 'update'])->name('sections.update');
+        Route::post('/sections/{section}/toggle', [SectionController::class, 'toggle'])->name('sections.toggle');
+
+        Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects.index');
+        Route::post('/subjects', [SubjectController::class, 'store'])->name('subjects.store');
+        Route::put('/subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
+        Route::post('/subjects/{subject}/toggle', [SubjectController::class, 'toggle'])->name('subjects.toggle');
+
+        Route::get('/class-subjects', [ClassSubjectController::class, 'index'])->name('class-subjects.index');
+        Route::put('/class-subjects/{year}/{schoolClass}', [ClassSubjectController::class, 'sync'])->name('class-subjects.sync');
+        Route::post('/class-subjects/{year}/copy', [ClassSubjectController::class, 'copy'])->name('class-subjects.copy');
     });
 });
