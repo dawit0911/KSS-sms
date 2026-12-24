@@ -1,58 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KSS-SMS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+KSS-SMS is a school management system for one school, built with Laravel 13 and MySQL. Current delivery surface is the web application; a Telegram bot and Mini App and a Windows Electron app with offline sync are planned.
 
-## About Laravel
+There are exactly seven roles: Super Admin, School Admin, Registrar, Academic Head, Teacher, Parent and Student. There is no Accountant role and no fees or finance module.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Technology
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP ^8.3 and Laravel ^13.17
+- MySQL 8.4 (local development with Laragon on Windows)
+- Blade views with simple inline styles
+- PHPUnit tests on a separate database named kss_sms_test
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Done and verified (tests and browser)
 
-## Learning Laravel
+- Login by username, activation codes, account management, role assignment, password change
+- Permissions from config/permissions.php, audit log, Ethiopian calendar dates beside normal dates
+- Academic years and two semesters, classes, sections, subjects, subjects per class per year
+- Teachers, their login accounts, teaching assignments and homeroom teachers
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## In progress and planned
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Students, enrollments and student accounts
+2. Parents and guardians, verified links, Telegram linking
+3. Excel import of about 1,100 students, with bulk account slips
+4. Attendance with correction history
+5. Examinations, marks, grading, report cards
+6. Announcements and notifications
+7. Telegram bot and Mini App
+8. Electron desktop app with offline synchronization
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Local setup (Windows and Laragon)
 
-## Agentic Development
+~~~
+cd C:\laragon\www\KSS-sms
+composer install
+copy .env.example .env
+php artisan key:generate
+~~~
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+In .env set DB_CONNECTION=mysql and your local database name and credentials, then create the empty databases kss_sms and kss_sms_test.
 
-```bash
-composer require laravel/boost --dev
+~~~
+php artisan migrate
+php artisan db:seed
+php artisan kss:create-super-admin
+php artisan serve
+~~~
 
-php artisan boost:install
-```
+db:seed creates roles and permissions only. It never creates users or passwords.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Tests
 
-## Contributing
+~~~
+php artisan test
+~~~
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Tests run only against a database whose name ends in _test and refuse to run otherwise. Start MySQL first.
 
-## Code of Conduct
+## Rules for contributors and AI assistants
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+See AGENTS.md.
