@@ -34,7 +34,7 @@
             <p>
                 Sections:
                 @forelse ($class->sections as $section)
-                    <span class="badge {{ $section->is_active ? 'green' : 'gray' }}">{{ $section->name }}</span>
+                                        <span class="badge {{ $section->is_active ? 'green' : 'gray' }}">{{ $section->name }}@if ($section->homeroomTeacher) <small>(homeroom: {{ $section->homeroomTeacher->full_name }})</small>@endif</span>
                 @empty
                     none yet
                 @endforelse
@@ -62,6 +62,14 @@
 
                         <label>Order in lists (smaller numbers first)</label>
                         <input name="sort_order" type="number" min="0" max="999" value="{{ $class->sort_order }}" required>
+
+                        <label>Homeroom teacher</label>
+                             <select name="homeroom_teacher">
+                                 <option value="">None</option>
+                                    @foreach ($teachers as $teacher)
+                                        <option value="{{ $teacher->uuid }}" @selected($section->homeroomTeacher?->is($teacher))>{{ $teacher->full_name }}</option>
+                                    @endforeach
+                                </select>
 
                         <p><button type="submit">Save class</button></p>
                     </form>

@@ -48,6 +48,9 @@
             <a href="{{ route('subjects.index') }}">Subjects</a>
             <a href="{{ route('class-subjects.index') }}">Class subjects</a>
         @endcan
+        @can('teachers.view')
+            <a href="{{ route('teachers.index') }}">Teachers</a>
+        @endcan
         @can('viewAny', \App\Models\User::class)
             <a href="{{ route('users.index') }}">Users</a>
         @endcan

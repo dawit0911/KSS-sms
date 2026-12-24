@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\ClassSubject;
 use App\Models\Examination;
 use App\Models\SchoolClass;
+use App\Models\Teacher;
 use App\Models\Section;
 use App\Models\StudentEnrollment;
 use App\Models\Subject;
@@ -133,16 +134,37 @@ class SchoolStructureService
 
     public function updateSection(Section $section, array $data): void
     {
-        $old = $section->only(['name', 'code', 'capacity']);
-
-        $section->update([
+        $fields = [
             'name' => $data['name'],
             'code' => $data['code'] ?? null,
             'capacity' => $data['capacity'] ?? null,
-        ]);
+        ];
 
-        $this->audit->log('section.updated', $section, $old, $section->only(['name', 'code', 'capacity']));
-    }
+        if (array_key_exists('homeroom_teacher', $data)) {
+            $homeroomId = null;
+
+            if ($data['homeroom_teacher'] !== null) {
+                $homeroomId = Teacher::where('uuid', $data['homeroom_teacher'])
+                    ->where('employment_status', 'active')
+                    ->value('id');
+
+                if ($homeroomId === null) {
+                    throw ValidationException::withMessages([
+                        'homeroom_teacher' => 'Choose an active teacher as homeroom teacher.',
+                    ]);
+                }
+            }
+
+            $fields['homeroom_teacher_id'] = $homeroomId;
+        }
+
+        $keys = ['name', 'code', 'capacity', 'homeroom_teacher_id'];
+        $old = $section->only($keys);
+
+        $section->update($fields);
+
+        $this->audit->log('section.updated', $section, $old, $section->only($keys));
+    }   
 
     public function toggleSection(Section $section): void
     {

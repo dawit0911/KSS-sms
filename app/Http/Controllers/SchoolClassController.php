@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Models\Teacher;
 
 class SchoolClassController extends Controller
 {
@@ -17,9 +18,12 @@ class SchoolClassController extends Controller
         Gate::authorize('academic.view');
 
         return view('academic.classes.index', [
-            'classes' => SchoolClass::with(['sections' => fn ($query) => $query->orderBy('name')])
-                ->orderBy('sort_order')
-                ->orderBy('name')
+            'classes' => SchoolClass::with([
+                'sections' => fn ($query) => $query->with('homeroomTeacher')->orderBy('name'),
+            ])->orderBy('sort_order')->orderBy('name')->get(),
+            'teachers' => Teacher::where('employment_status', 'active')
+                ->orderBy('first_name')
+                ->orderBy('last_name')
                 ->get(),
         ]);
     }

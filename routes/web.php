@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AcademicTermController;
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\TeacherAssignmentController;
+use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PasswordController;
@@ -38,6 +40,16 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate'])->name('users.reactivate');
     Route::post('/users/{user}/activation-code', [UserController::class, 'issueCode'])->name('users.code');
     Route::put('/users/{user}/roles', [UserController::class, 'updateRoles'])->name('users.roles');
+    
+    Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index');
+    Route::get('/teachers/create', [TeacherController::class, 'create'])->name('teachers.create');
+    Route::post('/teachers', [TeacherController::class, 'store'])->name('teachers.store');
+    Route::get('/teachers/{teacher}', [TeacherController::class, 'show'])->name('teachers.show');
+    Route::put('/teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
+    Route::post('/teachers/{teacher}/account', [TeacherController::class, 'createAccount'])->name('teachers.account');
+    Route::post('/teachers/{teacher}/link-account', [TeacherController::class, 'linkAccount'])->name('teachers.link');
+    Route::post('/teachers/{teacher}/assignments', [TeacherAssignmentController::class, 'store'])->name('assignments.store');
+    Route::post('/assignments/{assignment}/toggle', [TeacherAssignmentController::class, 'toggle'])->name('assignments.toggle');
 
     Route::prefix('academic')->group(function () {
         Route::get('/years', [AcademicYearController::class, 'index'])->name('years.index');

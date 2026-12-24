@@ -42,6 +42,7 @@ class SectionController extends Controller
             ],
             'code' => ['nullable', 'string', 'max:20'],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'homeroom_teacher' => ['nullable', 'string', 'exists:teachers,uuid'],
         ]);
 
         $structure->updateSection($section, $data);
