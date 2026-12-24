@@ -14,6 +14,8 @@ use App\Http\Controllers\ClassSubjectController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentEnrollmentController;
 
 Route::redirect('/', '/login');
 
@@ -50,6 +52,16 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::post('/teachers/{teacher}/link-account', [TeacherController::class, 'linkAccount'])->name('teachers.link');
     Route::post('/teachers/{teacher}/assignments', [TeacherAssignmentController::class, 'store'])->name('assignments.store');
     Route::post('/assignments/{assignment}/toggle', [TeacherAssignmentController::class, 'toggle'])->name('assignments.toggle');
+
+    Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+    Route::get('/students/create', [StudentController::class, 'create'])->name('students.create');
+    Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+    Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
+    Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+    Route::post('/students/{student}/account', [StudentController::class, 'createAccount'])->name('students.account');
+    Route::post('/students/{student}/enrollments', [StudentEnrollmentController::class, 'store'])->name('enrollments.store');
+    Route::post('/students/{student}/promote', [StudentEnrollmentController::class, 'promote'])->name('enrollments.promote');
+    Route::put('/enrollments/{enrollment}', [StudentEnrollmentController::class, 'update'])->name('enrollments.update');
 
     Route::prefix('academic')->group(function () {
         Route::get('/years', [AcademicYearController::class, 'index'])->name('years.index');

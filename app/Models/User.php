@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -115,5 +116,17 @@ class User extends Authenticatable
                 'roles',
                 fn ($roles) => $roles->whereNotIn('slug', $actor->assignableRoleSlugs())
             );
+    }
+
+        public function teacher(): HasOne
+    {
+        return $this->hasOne(Teacher::class);
+    }
+
+    /** Staff roles that may see every student; teachers see only their own sections. */
+    public function canViewAllStudents(): bool
+    {
+        return $this->isActive()
+            && $this->hasRole('super-admin', 'school-admin', 'registrar', 'academic-head');
     }
 }

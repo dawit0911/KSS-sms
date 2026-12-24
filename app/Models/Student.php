@@ -42,4 +42,32 @@ class Student extends Model
             ->withPivot(ParentStudent::PIVOT_COLUMNS)
             ->withTimestamps();
     }
+
+        /** Students a user may see: school-wide staff see everyone; teachers see their own sections. */
+    public function scopeVisibleTo($query, User $user)
+    {
+        if ($user->canViewAllStudents()) {
+            return $query;
+        }
+
+        $teacherId = $user->teacher?->id;
+        $yearId = AcademicYear::where('is_current', true)->value('id');
+
+        if (! $user->hasRole('teacher') || ! $teacherId || ! $yearId) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $sectionIds = TeacherAssignment::where('teacher_id', $teacherId)
+            ->where('is_active', true)
+            ->whereHas('classSubject', fn ($q) => $q->where('academic_year_id', $yearId))
+            ->pluck('section_id')
+            ->merge(Section::where('homeroom_teacher_id', $teacherId)->pluck('id'))
+            ->unique()
+            ->all();
+
+        return $query->whereHas('enrollments', fn ($q) => $q
+            ->where('academic_year_id', $yearId)
+            ->where('status', 'active')
+            ->whereIn('section_id', $sectionIds));
+    }
 }
