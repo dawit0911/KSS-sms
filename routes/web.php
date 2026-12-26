@@ -16,6 +16,8 @@ use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentEnrollmentController;
+use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\GuardianLinkController;
 
 Route::redirect('/', '/login');
 
@@ -63,6 +65,22 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::post('/students/{student}/promote', [StudentEnrollmentController::class, 'promote'])->name('enrollments.promote');
     Route::put('/enrollments/{enrollment}', [StudentEnrollmentController::class, 'update'])->name('enrollments.update');
 
+    Route::get('/guardians', [GuardianController::class, 'index'])->name('guardians.index');
+    Route::get('/guardians/create', [GuardianController::class, 'create'])->name('guardians.create');
+    Route::post('/guardians', [GuardianController::class, 'store'])->name('guardians.store');
+    Route::get('/guardians/{guardian}', [GuardianController::class, 'show'])->name('guardians.show');
+    Route::put('/guardians/{guardian}', [GuardianController::class, 'update'])->name('guardians.update');
+    Route::post('/guardians/{guardian}/toggle', [GuardianController::class, 'toggle'])->name('guardians.toggle');
+    Route::post('/guardians/{guardian}/account', [GuardianController::class, 'createAccount'])->name('guardians.account');
+    Route::post('/guardians/{guardian}/link-account', [GuardianController::class, 'linkAccount'])->name('guardians.link-account');
+    Route::post('/guardians/{guardian}/students', [GuardianLinkController::class, 'storeFromGuardian'])->name('guardian-links.from-guardian');
+
+    Route::post('/students/{student}/guardians/new', [GuardianLinkController::class, 'storeNew'])->name('guardian-links.new');
+    Route::post('/students/{student}/guardians/existing', [GuardianLinkController::class, 'storeExisting'])->name('guardian-links.existing');
+    Route::put('/students/{student}/guardians/{guardian}', [GuardianLinkController::class, 'update'])->name('guardian-links.update');
+    Route::post('/students/{student}/guardians/{guardian}/verify', [GuardianLinkController::class, 'verify'])->name('guardian-links.verify');
+    Route::post('/students/{student}/guardians/{guardian}/revoke', [GuardianLinkController::class, 'revoke'])->name('guardian-links.revoke');
+    
     Route::prefix('academic')->group(function () {
         Route::get('/years', [AcademicYearController::class, 'index'])->name('years.index');
         Route::post('/years', [AcademicYearController::class, 'store'])->name('years.store');

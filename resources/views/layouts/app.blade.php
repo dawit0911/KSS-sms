@@ -54,6 +54,9 @@
         @can('students.view')
             <a href="{{ route('students.index') }}">Students</a>
         @endcan
+        @can('guardians.view')
+            <a href="{{ route('guardians.index') }}">Parents</a>
+        @endcan
         @can('viewAny', \App\Models\User::class)
             <a href="{{ route('users.index') }}">Users</a>
         @endcan

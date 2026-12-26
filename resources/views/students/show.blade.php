@@ -69,14 +69,135 @@
 
     <div class="card">
         <h1>Parents and guardians</h1>
+
         @forelse ($student->guardians as $guardian)
-            <p>
-                {{ $guardian->full_name }} ({{ $guardian->pivot->relationship }})
+            <div class="card">
+                <b>{{ $guardian->full_name }}</b>
+                <span class="badge">{{ $guardian->pivot->relationship }}</span>
                 <span class="badge {{ $guardian->pivot->status === 'verified' ? 'green' : 'gray' }}">{{ ucfirst($guardian->pivot->status) }}</span>
-            </p>
+                @if ($guardian->pivot->is_primary_contact) <span class="badge">Primary contact</span> @endif
+                @unless ($guardian->pivot->can_receive_notifications) <span class="badge gray">No notifications</span> @endunless
+                @unless ($guardian->is_active) <span class="badge gray">Guardian inactive</span> @endunless
+
+                <p>Phone: {{ $guardian->phone }}</p>
+
+                @can('guardians.view')
+                    <p><a href="{{ route('guardians.show', $guardian) }}">Open guardian</a></p>
+                @endcan
+
+                @can('guardians.verify_links')
+                    <div class="actions">
+                        @if ($guardian->pivot->status !== 'verified' && $guardian->is_active)
+                            <form method="POST" action="{{ route('guardian-links.verify', [$student, $guardian]) }}">
+                                @csrf
+                                <label class="check">
+                                    <input type="checkbox" name="identity_checked" value="1">
+                                    I checked this person's identity in person
+                                </label>
+                                <button type="submit">Verify link</button>
+                            </form>
+                        @endif
+
+                        @if ($guardian->pivot->status !== 'revoked')
+                            <form method="POST" action="{{ route('guardian-links.revoke', [$student, $guardian]) }}">
+                                @csrf
+                                <button type="submit" class="red">Revoke link</button>
+                            </form>
+                        @endif
+                    </div>
+                @endcan
+
+                @can('guardians.manage')
+                    @if ($guardian->pivot->status !== 'revoked')
+                        <details>
+                            <summary>Edit link</summary>
+                            <form method="POST" action="{{ route('guardian-links.update', [$student, $guardian]) }}">
+                                @csrf
+                                @method('PUT')
+
+                                <label>Relationship</label>
+                                <select name="relationship">
+                                    @foreach (\App\Services\GuardianService::RELATIONSHIPS as $option)
+                                        <option value="{{ $option }}" @selected($guardian->pivot->relationship === $option)>{{ $option }}</option>
+                                    @endforeach
+                                </select>
+
+                                <label class="check">
+                                    <input type="checkbox" name="is_primary_contact" value="1" @checked($guardian->pivot->is_primary_contact)>
+                                    Primary contact
+                                </label>
+                                <label class="check">
+                                    <input type="checkbox" name="can_receive_notifications" value="1" @checked($guardian->pivot->can_receive_notifications)>
+                                    Receives notifications
+                                </label>
+
+                                <p><button type="submit">Save link</button></p>
+                            </form>
+                        </details>
+                    @endif
+                @endcan
+            </div>
         @empty
             <p>No parents or guardians linked yet.</p>
         @endforelse
+
+        @can('guardians.manage')
+            @if ($student->status === 'active')
+                <details>
+                    <summary><b>Add a new parent or guardian</b></summary>
+                    <form method="POST" action="{{ route('guardian-links.new', $student) }}">
+                        @csrf
+
+                        <label>First name</label>
+                        <input name="first_name" required>
+
+                        <label>Father's name (middle, optional)</label>
+                        <input name="middle_name">
+
+                        <label>Grandfather's name (last)</label>
+                        <input name="last_name" required>
+
+                        <label>Phone number</label>
+                        <input name="phone" required>
+
+                        <label>Relationship</label>
+                        <select name="relationship">
+                            @foreach (\App\Services\GuardianService::RELATIONSHIPS as $option)
+                                <option value="{{ $option }}">{{ $option }}</option>
+                            @endforeach
+                        </select>
+
+                        <label class="check"><input type="checkbox" name="is_primary_contact" value="1"> Primary contact</label>
+                        <label class="check"><input type="checkbox" name="can_receive_notifications" value="1" checked> Receives notifications</label>
+                        <label class="check"><input type="checkbox" name="confirm_new" value="1"> This is a different person (only if the phone matches another guardian)</label>
+
+                        <p><button type="submit">Add and link</button></p>
+                    </form>
+                </details>
+
+                <details>
+                    <summary><b>Link an existing parent (for example a brother or sister's parent)</b></summary>
+                    <form method="POST" action="{{ route('guardian-links.existing', $student) }}">
+                        @csrf
+
+                        <label>Parent's phone number</label>
+                        <input name="phone" required>
+
+                        <label>Relationship</label>
+                        <select name="relationship">
+                            @foreach (\App\Services\GuardianService::RELATIONSHIPS as $option)
+                                <option value="{{ $option }}">{{ $option }}</option>
+                            @endforeach
+                        </select>
+
+                        <label class="check"><input type="checkbox" name="is_primary_contact" value="1"> Primary contact</label>
+                        <label class="check"><input type="checkbox" name="can_receive_notifications" value="1" checked> Receives notifications</label>
+
+                        <p><button type="submit">Link parent</button></p>
+                    </form>
+                </details>
+            @endif
+        @endcan
     </div>
 
     <div class="card">
