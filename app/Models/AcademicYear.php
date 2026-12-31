@@ -30,8 +30,12 @@ class AcademicYear extends Model
     }
 
     /** Example: "2019 E.C." (the Ethiopian year in which the school year starts). */
+        /** Example: "2019 E.C." (the Ethiopian year in which most of the school year falls). */
     public function ethiopianLabel(): string
     {
-        return EthiopianDate::fromGregorian($this->start_date)['year'].' E.C.';
+        $days = (int) floor($this->start_date->diffInDays($this->end_date) / 2);
+        $middle = $this->start_date->copy()->addDays($days);
+
+        return EthiopianDate::fromGregorian($middle)['year'].' E.C.';
     }
 }
