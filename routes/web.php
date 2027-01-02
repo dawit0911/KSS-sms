@@ -18,6 +18,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentEnrollmentController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\GuardianLinkController;
+use App\Http\Controllers\ImportController;
 
 Route::redirect('/', '/login');
 
@@ -80,6 +81,13 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::put('/students/{student}/guardians/{guardian}', [GuardianLinkController::class, 'update'])->name('guardian-links.update');
     Route::post('/students/{student}/guardians/{guardian}/verify', [GuardianLinkController::class, 'verify'])->name('guardian-links.verify');
     Route::post('/students/{student}/guardians/{guardian}/revoke', [GuardianLinkController::class, 'revoke'])->name('guardian-links.revoke');
+    
+    Route::get('/imports/students', [ImportController::class, 'index'])->name('imports.students.index');
+    Route::get('/imports/students/template', [ImportController::class, 'template'])->name('imports.students.template');
+    Route::post('/imports/students', [ImportController::class, 'store'])->name('imports.students.store');
+    Route::get('/imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
+    Route::post('/imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+    Route::post('/imports/{batch}/discard', [ImportController::class, 'discard'])->name('imports.discard');
     
     Route::prefix('academic')->group(function () {
         Route::get('/years', [AcademicYearController::class, 'index'])->name('years.index');

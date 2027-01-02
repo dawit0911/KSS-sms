@@ -5,11 +5,15 @@
 @section('content')
     <div class="row">
         <h1>Students</h1>
-        @can('create', \App\Models\Student::class)
-            <a class="btn" href="{{ route('students.create') }}">Register student</a>
-        @endcan
+        <div>
+            @can('students.import')
+                <a class="btn gray" href="{{ route('imports.students.index') }}">Import from Excel</a>
+            @endcan
+            @can('create', \App\Models\Student::class)
+                <a class="btn" href="{{ route('students.create') }}">Register student</a>
+            @endcan
+        </div>
     </div>
-
     <form method="GET" class="card">
         <label for="q">Search name or admission number</label>
         <input id="q" name="q" value="{{ request('q') }}">
